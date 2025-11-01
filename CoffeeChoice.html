@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coffee Shop Finder</title>
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    /* Navigation */
+    .navbar-brand {
+      font-weight: bold;
+      font-size: 1.5rem;
+    }
+    
+    /* Hero Section */
+    .hero-section {
+      background: linear-gradient(135deg, #8B4513 0%, #D2691E 50%, #CD853F 100%);
+      color: white;
+      padding: 60px 0;
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    /* Coffee Cards */
+    .coffee-card {
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease;
+      border: none;
+      overflow: hidden;
+      height: 100%;
+    }
+    .coffee-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    }
+    .coffee-image {
+      height: 200px;
+      overflow: hidden;
+    }
+    .coffee-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .rating {
+      color: #f1c40f;
+    }
+    
+    /* Buttons */
+    .btn-analyze {
+      background: linear-gradient(45deg, #8B4513, #D2691E);
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+    }
+    
+    .btn-detail {
+      background: transparent;
+      border: 2px solid #8B4513;
+      color: #8B4513;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    
+    .btn-visit {
+      background: linear-gradient(45deg, #28a745, #20c997);
+      border: none;
+      color: white;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    
+    /* Analysis Section */
+    .analysis-section {
+      background: #fff;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      margin: 40px 0;
+    }
+    
+    .criteria-label {
+      font-weight: 600;
+      color: #8B4513;
+      margin-bottom: 10px;
+      display: block;
+    }
+    
+    .preference-input {
+      background: linear-gradient(45deg, #fff, #f8f9fa);
+      border: 2px solid #8B4513;
+      border-radius: 8px;
+    }
+    
+    /* Results Section */
+    .result-card {
+      background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+      border: 2px solid #8B4513;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 15px;
+    }
+    
+    .rank-badge {
+      background: linear-gradient(45deg, #ff6b35, #f7931e);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+    
+    .profile-matching-badge {
+      background: linear-gradient(45deg, #8B4513, #D2691E);
+      color: white;
+      padding: 15px 20px;
+      border-radius: 10px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container">
+      <a class="navbar-brand" href="#home">
+        <i class="fas fa-coffee"></i> CoffeeChoice
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="#home">Beranda</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#analyze">Analisis</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#about">Tentang</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container">
+      <h1 class="display-4 mb-4">
+        <i class="fas fa-coffee"></i> CoffeeChoice Jakarta Barat
+      </h1>
+      <p class="lead mb-4">Temukan coffee shop terbaik yang sesuai dengan preferensi Anda</p>
+      <a href="#analyze" class="btn btn-light btn-lg">
+        <i class="fas fa-chart-line"></i> Mulai Analisis
+      </a>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <div class="container py-5">
+    <div class="profile-matching-badge">
+      <i class="fas fa-user-check"></i> Profile Matching System
+    </div>
+    
+    <h2 class="text-center mb-4">☕ Coffee Shop Terbaik di Jakarta Barat</h2>
+    
+    <div id="coffeeList" class="row g-4"></div>
+    
+    <!-- Analysis Section -->
+    <div id="analysisSection" class="analysis-section">
+      <h3 class="text-center mb-4"><i class="fas fa-sliders-h"></i> Analisis Profile Matching</h3>
+      <p class="text-muted text-center mb-4">Berikan penilaian untuk setiap kriteria dengan skala 1-5 (1 = Sangat Buruk, 5 = Sangat Baik)</p>
+      
+      <div class="row">
+        <div class="col-md-8">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="criteria-label">
+                <i class="fas fa-coffee text-primary"></i> Kualitas Kopi
+              </label>
+              <input type="range" class="form-range preference-input" id="kualitasKopi" min="1" max="5" value="3">
+              <div class="d-flex justify-content-between">
+                <small>Buruk (1)</small>
+                <small id="kualitasKopiValue">3</small>
+                <small>Excellent (5)</small>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="criteria-label">
+                <i class="fas fa-dollar-sign text-success"></i> Harga
+              </label>
+              <input type="range" class="form-range preference-input" id="harga" min="1" max="5" value="3">
+              <div class="d-flex justify-content-between">
+                <small>Mahal (1)</small>
+                <small id="hargaValue">3</small>
+                <small>Murah (5)</small>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="criteria-label">
+                <i class="fas fa-couch text-info"></i> Suasana
+              </label>
+              <input type="range" class="form-range preference-input" id="suasana" min="1" max="5" value="3">
+              <div class="d-flex justify-content-between">
+                <small>Buruk (1)</small>
+                <small id="suasanaValue">3</small>
+                <small>Nyaman (5)</small>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="criteria-label">
+                <i class="fas fa-user-friends text-warning"></i> Pelayanan
+              </label>
+              <input type="range" class="form-range preference-input" id="pelayanan" min="1" max="5" value="3">
+              <div class="d-flex justify-content-between">
+                <small>Buruk (1)</small>
+                <small id="pelayananValue">3</small>
+                <small>Excellent (5)</small>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="criteria-label">
+                <i class="fas fa-map-marker-alt text-danger"></i> Lokasi
+              </label>
+              <input type="range" class="form-range preference-input" id="lokasi" min="1" max="5" value="3">
+              <div class="d-flex justify-content-between">
+                <small>Jauh (1)</small>
+                <small id="lokasiValue">3</small>
+                <small>Strategis (5)</small>
+              </div>
+            </div>
+          </div>
+          
+          <div class="text-center mt-4">
+            <button class="btn btn-analyze btn-lg" onclick="calculateResults()">
+              <i class="fas fa-calculator"></i> Hitung Profile Matching
+            </button>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="card p-3">
+            <h5 class="text-center mb-3"><i class="fas fa-info-circle"></i> Metode Profile Matching</h5>
+            <div class="small">
+              <p><strong>Euclidean Distance</strong> digunakan untuk mengukur kedekatan antara preferensi user dengan profil coffee shop.</p>
+              <p class="mb-2"><strong>Formula:</strong></p>
+              <div class="bg-light p-2 rounded mb-2">
+                <code>d = √Σ(xi - yi)²</code>
+              </div>
+              <p class="mb-0">Coffee shop dengan jarak terkecil adalah yang paling sesuai dengan preferensi Anda.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Results Section -->
+    <div id="resultsSection" class="analysis-section" style="display: none;">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h3><i class="fas fa-trophy"></i> Hasil Analisis Profile Matching</h3>
+          <p class="text-muted">Ranking coffee shop berdasarkan preferensi Anda</p>
+        </div>
+        <button class="btn btn-secondary" onclick="goBack()">
+          <i class="fas fa-arrow-left"></i> Ubah Preferensi
+        </button>
+      </div>
+      
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <div class="card p-3">
+            <h6><i class="fas fa-user"></i> Preferensi Anda</h6>
+            <div id="userPreferences"></div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card p-3">
+            <h6><i class="fas fa-chart-bar"></i> Metode Perhitungan</h6>
+            <p class="small mb-2"><strong>Euclidean Distance Formula:</strong></p>
+            <div class="bg-light p-2 rounded mb-2">
+              <code>d = √[(x₁-y₁)² + (x₂-y₂)² + (x₃-y₃)² + (x₄-y₄)² + (x₅-y₅)²]</code>
+            </div>
+            <p class="small mb-0">Dimana x = preferensi user, y = nilai coffee shop</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="ranking-section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4><i class="fas fa-medal"></i> Ranking Coffee Shop Terbaik</h4>
+        </div>
+        <div id="rankingResults">
+          <!-- Results will be populated here -->
+        </div>
+        
+        <div class="text-center mt-4">
+          <button class="btn btn-outline-primary me-3" onclick="showHomePage()">
+            <i class="fas fa-home"></i> Kembali ke Beranda
+          </button>
+          <button class="btn btn-visit" onclick="visitRecommended()">
+            <i class="fas fa-map-marked-alt"></i> Kunjungi Rekomendasi Terbaik
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    // Coffee shop data with criteria values (1-5 scale)
+    const coffeeShops = [
+      {
+        id: 1,
+        name: 'Kopitogram',
+        address: 'Jakarta Barat',
+        mapUrl: 'https://maps.app.goo.gl/Ht9iiLZ38kUorfBa6',
+        image: 'https://nnc-media.netralnews.com/2025/04/IMG-Netral-News-User-13436-VPUD1R6QHC.jpg',
+        description: 'Coffee shop modern dengan suasana cozy dan kopi berkualitas tinggi',
+        criteria: {
+          kualitasKopi: 5,
+          harga: 3,
+          suasana: 4,
+          pelayanan: 4,
+          lokasi: 4
+        },
+        rating: 4.5
+      },
+      {
+        id: 2,
+        name: 'Titik Koma',
+        address: 'Jakarta Barat',
+        mapUrl: 'https://maps.app.goo.gl/zToiSFARdATxqsMj9',
+        image: 'https://kopinian.com/wp-content/uploads/2023/12/13titikkoma.webp',
+        description: 'Specialty coffee dengan berbagai pilihan single origin dan suasana minimalis',
+        criteria: {
+          kualitasKopi: 4,
+          harga: 4,
+          suasana: 5,
+          pelayanan: 4,
+          lokasi: 3
+        },
+        rating: 4.3
+      },
+      {
+        id: 3,
+        name: 'Brothers and Coffee (Kopi Kio)',
+        address: 'Jakarta Barat',
+        mapUrl: 'https://maps.app.goo.gl/B2TynWivSZFth2tN6',
+        image: 'https://lh3.googleusercontent.com/p/AF1QipMHDdZWn9f9Bv-5KPLt6Smctfr5lMdnBDIZuPfv=w325-h218-n-k-no',
+        description: 'Konsep coffee shop tradisional dengan cita rasa kopi Indonesia yang autentik',
+        criteria: {
+          kualitasKopi: 4,
+          harga: 5,
+          suasana: 3,
+          pelayanan: 3,
+          lokasi: 5
+        },
+        rating: 4.0
+      }
+    ];
+
+    let userPreferences = {
+      kualitasKopi: 3,
+      harga: 3,
+      suasana: 3,
+      pelayanan: 3,
+      lokasi: 3
+    };
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+      renderCoffeeShops();
+      setupPreferenceInputs();
+      
+      // Handle navigation
+      window.addEventListener('hashchange', function() {
+        if (window.location.hash === '#analyze') {
+          document.getElementById('analysisSection').scrollIntoView({ behavior: 'smooth' });
+        } else if (window.location.hash === '#home') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    });
+
+    // Setup preference input sliders
+    function setupPreferenceInputs() {
+      const criteria = ['kualitasKopi', 'harga', 'suasana', 'pelayanan', 'lokasi'];
+      criteria.forEach(criterion => {
+        const slider = document.getElementById(criterion);
+        const valueDisplay = document.getElementById(criterion + 'Value');
+        
+        slider.addEventListener('input', function() {
+          valueDisplay.textContent = this.value;
+          userPreferences[criterion] = parseInt(this.value);
+        });
+      });
+    }
+
+    // Render coffee shop cards
+    function renderCoffeeShops() {
+      const container = document.getElementById('coffeeList');
+      container.innerHTML = '';
+
+      coffeeShops.forEach(shop => {
+        const shopCard = `
+          <div class="col-md-4">
+            <div class="card coffee-card">
+              <div class="coffee-image">
+                <img src="${shop.image}" alt="${shop.name}">
+              </div>
+              <div class="card-body">
+                <h5 class="card-title">${shop.name}</h5>
+                <p class="text-muted">${shop.address}</p>
+                <p class="card-text">${shop.description}</p>
+                <p class="rating">⭐ ${shop.rating}</p>
+                <div class="d-flex gap-2 flex-wrap">
+                  <button class="btn btn-detail btn-sm" onclick="showShopDetail(${shop.id})">
+                    <i class="fas fa-info-circle"></i> Detail
+                  </button>
+                  <button class="btn btn-visit btn-sm" onclick="visitShop(${shop.id})">
+                    <i class="fas fa-map-marked-alt"></i> Lokasi
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        container.innerHTML += shopCard;
+      });
+    }
+
+    // Calculate Euclidean Distance and show results
+    function calculateResults() {
+      const results = [];
+      
+      coffeeShops.forEach(shop => {
+        const distance = calculateEuclideanDistance(userPreferences, shop.criteria);
+        results.push({
+          ...shop,
+          distance: distance,
+          similarity: (5 - distance) // Convert distance to similarity score
+        });
+      });
+
+      // Sort by distance (ascending - smaller distance is better)
+      results.sort((a, b) => a.distance - b.distance);
+
+      // Show results section
+      document.getElementById('analysisSection').style.display = 'none';
+      document.getElementById('resultsSection').style.display = 'block';
+      
+      displayResults(results);
+      
+      // Scroll to results
+      document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Calculate Euclidean Distance between user preferences and coffee shop criteria
+    function calculateEuclideanDistance(userPref, shopCriteria) {
+      const sumSquares = 
+        Math.pow(userPref.kualitasKopi - shopCriteria.kualitasKopi, 2) +
+        Math.pow(userPref.harga - shopCriteria.harga, 2) +
+        Math.pow(userPref.suasana - shopCriteria.suasana, 2) +
+        Math.pow(userPref.pelayanan - shopCriteria.pelayanan, 2) +
+        Math.pow(userPref.lokasi - shopCriteria.lokasi, 2);
+      
+      return Math.sqrt(sumSquares);
+    }
+
+    // Display calculation results
+    function displayResults(results) {
+      // Display user preferences
+      const prefContainer = document.getElementById('userPreferences');
+      prefContainer.innerHTML = `
+        <div class="row">
+          <div class="col-6"><strong>Kualitas Kopi:</strong> ${userPreferences.kualitasKopi}</div>
+          <div class="col-6"><strong>Harga:</strong> ${userPreferences.harga}</div>
+          <div class="col-6"><strong>Suasana:</strong> ${userPreferences.suasana}</div>
+          <div class="col-6"><strong>Pelayanan:</strong> ${userPreferences.pelayanan}</div>
+          <div class="col-12"><strong>Lokasi:</strong> ${userPreferences.lokasi}</div>
+        </div>
+      `;
+
+      // Display ranking results
+      let rankingHTML = '';
+      results.forEach((result, index) => {
+        const rankBadgeClass = index === 0 ? 'bg-warning' : index === 1 ? 'bg-secondary' : 'bg-light text-dark';
+        const trophy = index === 0 ? '<i class="fas fa-trophy text-warning"></i>' : 
+                      index === 1 ? '<i class="fas fa-medal text-secondary"></i>' : 
+                      '<i class="fas fa-award text-muted"></i>';
+        
+        rankingHTML += `
+          <div class="result-card">
+            <div class="row align-items-center">
+              <div class="col-md-1">
+                <div class="rank-badge ${rankBadgeClass}">
+                  ${index + 1}
+                </div>
+              </div>
+              <div class="col-md-3">
+                <h5 class="mb-1">${trophy} ${result.name}</h5>
+                <small class="text-muted">${result.address}</small>
+              </div>
+              <div class="col-md-3">
+                <div class="small">
+                  <div><strong>Distance:</strong> ${result.distance.toFixed(3)}</div>
+                  <div><strong>Rating:</strong> ${'⭐'.repeat(Math.floor(result.rating))} ${result.rating}</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="small">
+                  <div><strong>Kriteria Terbaik:</strong></div>
+                  <div>${getBestCriteria(result.criteria)}</div>
+                </div>
+              </div>
+              <div class="col-md-2">
+                <button class="btn btn-visit btn-sm w-100" onclick="visitShop(${result.id})">
+                  <i class="fas fa-map-marked-alt"></i> Kunjungi
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById('rankingResults').innerHTML = rankingHTML;
+    }
+
+    // Get best criteria for a coffee shop
+    function getBestCriteria(criteria) {
+      const criteriaNames = {
+        kualitasKopi: 'Kualitas Kopi',
+        harga: 'Harga',
+        suasana: 'Suasana',
+        pelayanan: 'Pelayanan',
+        lokasi: 'Lokasi'
+      };
+      
+      let maxValue = 0;
+      let bestCriterion = '';
+      
+      Object.keys(criteria).forEach(key => {
+        if (criteria[key] > maxValue) {
+          maxValue = criteria[key];
+          bestCriterion = criteriaNames[key];
+        }
+      });
+      
+      return `${bestCriterion} (${maxValue}/5)`;
+    }
+
+    // Navigation functions
+    function goBack() {
+      document.getElementById('resultsSection').style.display = 'none';
+      document.getElementById('analysisSection').style.display = 'block';
+      document.getElementById('analysisSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function showHomePage() {
+      document.getElementById('resultsSection').style.display = 'none';
+      document.getElementById('analysisSection').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function visitShop(shopId) {
+      const shop = coffeeShops.find(s => s.id === shopId);
+      if (shop) {
+        window.open(shop.mapUrl, '_blank');
+      }
+    }
+
+    function visitRecommended() {
+      // Visit the first coffee shop (best recommendation)
+      visitShop(coffeeShops[0].id);
+    }
+
+    function showShopDetail(shopId) {
+      const shop = coffeeShops.find(s => s.id === shopId);
+      if (shop) {
+        const criteriaText = `
+Kualitas Kopi: ${shop.criteria.kualitasKopi}/5
+Harga: ${shop.criteria.harga}/5
+Suasana: ${shop.criteria.suasana}/5
+Pelayanan: ${shop.criteria.pelayanan}/5
+Lokasi: ${shop.criteria.lokasi}/5`;
+
+        alert(`Detail ${shop.name}:
+Rating: ${shop.rating}/5.0
+Alamat: ${shop.address}
+Deskripsi: ${shop.description}
+
+Penilaian Kriteria:
+${criteriaText}`);
+      }
+    }
+  </script>
+</body>
+</html>
